@@ -140,7 +140,7 @@ const Features = () => {
   };
 
   return (
-    <section className="relative overflow-hidden rounded-3xl border border-gray-800 bg-[#080b12] px-4 py-8 shadow-2xl sm:px-6 lg:px-8">
+    <section className="relative overflow-hidden mt-2 border border-gray-800 bg-[#080b12] px-4 py-8 shadow-2xl sm:px-6 lg:px-8">
       {/* Background Glow */}
       <div className="pointer-events-none absolute -left-20 top-10 h-40 w-40 rounded-full bg-blue-600/10 blur-3xl" />
 

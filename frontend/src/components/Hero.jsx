@@ -56,8 +56,6 @@ const slides = [
     primaryBtn: "Shop Wearables",
     secondaryBtn: "Learn More",
   },
-
-  // 6
   {
     id: 6,
     tagline: "Gaming Power Unleashed",
@@ -69,8 +67,6 @@ const slides = [
     primaryBtn: "Shop Gaming",
     secondaryBtn: "View Deals",
   },
-
-  // 7
   {
     id: 7,
     tagline: "Capture Every Moment",
@@ -82,8 +78,6 @@ const slides = [
     primaryBtn: "Explore Cameras",
     secondaryBtn: "Top Deals",
   },
-
-  // 8
   {
     id: 8,
     tagline: "Entertainment Redefined",
@@ -95,8 +89,6 @@ const slides = [
     primaryBtn: "Shop TVs",
     secondaryBtn: "View Offers",
   },
-
-  // 10
   {
     id: 10,
     tagline: "Technology For Your Home",
@@ -131,7 +123,7 @@ const Hero = () => {
   };
 
   return (
-    <div className="relative h-[522px] w-full overflow-hidden rounded-xl shadow-2xl">
+    <div className="relative h-[522px] w-full overflow-hidden shadow-2xl">
       {/* Background Images with Fade Transition */}
       {slides.map((slide, index) => (
         <div
@@ -176,7 +168,7 @@ const Hero = () => {
 
       {/* Overlay Content */}
       <div className="relative z-10 flex h-full items-center px-8 md:px-16">
-        <div className="max-w-xl">
+        <div className="max-w-xl ml-10">
           <p className="mb-2 text-xs md:text-sm font-semibold uppercase tracking-widest text-gray-300">
             {slides[currentSlide].tagline}
           </p>

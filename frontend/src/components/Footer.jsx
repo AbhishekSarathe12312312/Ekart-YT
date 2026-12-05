@@ -10,7 +10,7 @@ import { Link } from "react-router-dom";
 
 const Footer = () => {
   return (
-    <footer className="relative overflow-hidden rounded-t-3xl border-t border-gray-800 bg-gray-950 text-gray-300">
+    <footer className="relative overflow-hidden mt-2 border-t border-gray-800 bg-gray-950 text-gray-300">
       {/* Background Glow */}
       <div className="pointer-events-none absolute -left-32 top-20 h-72 w-72 rounded-full bg-blue-600/10 blur-3xl" />
       <div className="pointer-events-none absolute -right-32 bottom-10 h-72 w-72 rounded-full bg-purple-600/10 blur-3xl" />
