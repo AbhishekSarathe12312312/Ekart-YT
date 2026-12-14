@@ -2,7 +2,6 @@ import { User } from "../models/userModel.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { Session } from "../models/sessionModel.js";
-import { verifyEmail } from "../emailVerify/verifyEmail.js";
 import { sendOTPMail } from "../emailVerify/sendOTPMail.js";
 import cloudinary from "../utils/cloudinary.js";
 
@@ -34,7 +33,6 @@ export const register = async (req, res) => {
     const token = jwt.sign({ id: newUser._id }, process.env.SECRET_KEY, {
       expiresIn: "10m",
     });
-    verifyEmail(token, email); // send email here
     newUser.token = token;
 
     await newUser.save();
@@ -45,82 +43,6 @@ export const register = async (req, res) => {
     });
   } catch (error) {
     res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-};
-
-export const verify = async (req, res) => {
-  try {
-    const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      return res.status(400).json({
-        success: false,
-        message: "Authorization token is missing or invalid",
-      });
-    }
-    const token = authHeader.split(" ")[1]; // Bearer [atsldkf]
-    let decoded;
-    try {
-      decoded = jwt.verify(token, process.env.SECRET_KEY);
-    } catch (error) {
-      if (error.name === "TokenExpiredError") {
-        return res.status(400).json({
-          success: false,
-          message: "The registration token has expired",
-        });
-      }
-      return res.status(400).json({
-        success: false,
-        message: "Token verification failed",
-      });
-    }
-    const user = await User.findById(decoded.id);
-    if (!user) {
-      return res.status(400).json({
-        success: false,
-        message: "User not found",
-      });
-    }
-    user.token = null;
-    user.isVerified = true;
-    await user.save();
-    return res.status(200).json({
-      success: true,
-      message: "Email Verified Successfully",
-    });
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-};
-
-export const reVerify = async (req, res) => {
-  try {
-    const { email } = req.body;
-    const user = await User.findOne({ email });
-    if (!user) {
-      return res.status(400).json({
-        success: false,
-        message: "User not found",
-      });
-    }
-    const token = jwt.sign({ id: user._id }, process.env.SECRET_KEY, {
-      expiresIn: "10m",
-    });
-    verifyEmail(token, email); // send email here
-    user.token = token;
-    await user.save();
-    return res.status(200).json({
-      success: true,
-      message: "Verification email sent again successfully",
-      token: user.token,
-    });
-  } catch (error) {
-    return res.status(500).json({
       success: false,
       message: error.message,
     });
@@ -153,12 +75,7 @@ export const login = async (req, res) => {
         message: "Invalid Credentials",
       });
     }
-    if (existingUser.isVerified === false) {
-      return res.status(400).json({
-        success: false,
-        message: "Verify your account then login",
-      });
-    }
+
     // generate token
     const accessToken = jwt.sign(
       { id: existingUser._id },

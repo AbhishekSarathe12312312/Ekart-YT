@@ -7,9 +7,7 @@ import {
   login,
   logout,
   register,
-  reVerify,
   updateUser,
-  verify,
   verifyOTP,
 } from "../controllers/userController.js";
 import { isAuthenticated, isAdmin } from "../middleware/isAuthenticated.js";
@@ -18,8 +16,6 @@ import { singleUpload } from "../middleware/multer.js";
 const router = express.Router();
 
 router.post("/register", register);
-router.post("/verify", verify);
-router.post("/reVerify", reVerify);
 router.post("/login", login);
 router.post("/logout", isAuthenticated, logout);
 router.post("/forgot-password", forgotPassword);

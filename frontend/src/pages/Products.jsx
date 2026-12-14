@@ -16,7 +16,6 @@ import {
 const Products = () => {
   const { products } = useSelector((store) => store.product);
   const dispatch = useDispatch();
-
   const [allProducts, setAllProducts] = useState([]);
   const [priceRange, setPriceRange] = useState([0, 999999]);
   const [search, setSearch] = useState("");

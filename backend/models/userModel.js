@@ -13,7 +13,6 @@ const userSchema = new mongoose.Schema({
         default: "user"
     },
     token: { type: String, default: null },
-    isVerified: { type: Boolean, default: false },
     isLoggedIn: { type: Boolean, default: false },
     otp: { type: String, default: null },
     otpExpiry: { type: Date, default: null },

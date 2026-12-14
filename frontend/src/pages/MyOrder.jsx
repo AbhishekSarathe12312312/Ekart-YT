@@ -28,7 +28,7 @@ const MyOrder = ({ onClose }) => {
   return (
     <>
       {/* Container: Max-width fixed, smooth scrolling */}
-      <div className="mx-auto w-full max-w-4xl rounded-2xl bg-gray-900 p-3 sm:p-6 md:p-8 border border-gray-800 shadow-2xl">
+      <div className="mx-auto w-full max-w-4xl rounded mt-4 bg-gray-900 p-3 sm:p-6 md:p-8 border border-gray-800 shadow-2xl">
         {/* Header */}
         <div className="mb-3 flex items-center justify-between border-b border-gray-800 pb-3 sm:mb-5 sm:pb-4">
           <div>

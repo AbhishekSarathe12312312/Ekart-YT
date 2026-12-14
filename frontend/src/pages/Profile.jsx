@@ -79,203 +79,124 @@ const Profile = () => {
   };
 
   return (
-    <div className="relative mx-auto max-w-xl max-h-fit mb-8 mt-8  rounded border bg-gray-900 p-5 text-white shadow-xl">
-      {/* Profile Header & View Orders Button */}
-      <div className="mb-6 flex items-center justify-between border-b border-gray-800 pb-4">
-        <div>
-          <h1 className="text-2xl font-bold text-white">Your Profile</h1>
+    <div className="relative mx-auto max-w-4xl my-9 rounded border bg-gray-900 p-8 rounded text-white shadow-xl">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
+        {/* Left Side - Profile */}
+        <div className="md:col-span-1 flex flex-col items-center border-b md:border-b-0 md:border-r border-gray-800 pb-4 md:pb-0">
+          <h1 className="text-xl font-bold">Your Profile</h1>
 
-          <p className="text-sm text-gray-400">
+          <p className="mt-1 text-center text-xs text-gray-400">
             Manage your profile details and settings
           </p>
+
+          <img
+            className="mt-5 h-20 w-20 rounded-full border-4 border-gray-700 bg-gray-800 object-cover shadow-lg"
+            src={updateUser?.profilePic || userLogo}
+            alt="Profile"
+          />
+
+          <label
+            htmlFor="profile-picture"
+            className="mt-2 cursor-pointer rounded-lg border border-gray-700 bg-gray-800 px-3 py-1.5 text-xs font-medium text-gray-300 hover:bg-gray-700 hover:text-white"
+          >
+            Change Picture
+            <input
+              id="profile-picture"
+              onChange={handleFileChange}
+              type="file"
+              accept="image/*"
+              className="hidden"
+            />
+          </label>
+
+          <button
+            type="button"
+            onClick={() => navigate("/myorder")}
+            className="mt-4 rounded-lg bg-white px-4 py-2 text-xs font-bold text-black hover:bg-gray-200"
+          >
+            View Orders
+          </button>
         </div>
 
-        {/* View Orders Button */}
-        <button
-          type="button"
-          onClick={() => navigate("/myorder")}
-          className="rounded-lg cursor-pointer bg-white px-4 py-2 text-sm font-bold text-black shadow-sm transition hover:bg-gray-200 active:scale-95"
-        >
-          View Orders
-        </button>
+        {/* Right Side - Form */}
+        <div className="md:col-span-3">
+          <h2 className="mb-3 text-lg font-bold">Update Profile</h2>
+
+          <form
+            onSubmit={handleSubmit}
+            className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3"
+          >
+            {[
+              {
+                id: "firstName",
+                label: "First Name",
+                placeholder: "John",
+                type: "text",
+              },
+              {
+                id: "lastName",
+                label: "Last Name",
+                placeholder: "Doe",
+                type: "text",
+              },
+              { id: "email", label: "Email", type: "email", disabled: true },
+              {
+                id: "phoneNo",
+                label: "Phone Number",
+                placeholder: "Enter your contact number",
+                type: "text",
+              },
+              {
+                id: "address",
+                label: "Address",
+                placeholder: "Enter your address",
+                type: "text",
+              },
+              {
+                id: "city",
+                label: "City",
+                placeholder: "Enter your city",
+                type: "text",
+              },
+              {
+                id: "zipCode",
+                label: "Zip Code",
+                placeholder: "Enter your zip code",
+                type: "text",
+              },
+            ].map((field) => (
+              <div key={field.id}>
+                <label
+                  htmlFor={field.id}
+                  className="mb-1 block text-xs font-medium text-gray-200"
+                >
+                  {field.label}
+                </label>
+
+                <input
+                  id={field.id}
+                  type={field.type}
+                  name={field.id}
+                  value={updateUser[field.id]}
+                  onChange={handleChange}
+                  placeholder={field.placeholder}
+                  disabled={field.disabled}
+                  className={`w-full rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-xs text-white outline-none placeholder:text-gray-500 transition focus:border-gray-500 focus:ring-1 focus:ring-gray-600 ${
+                    field.disabled ? "cursor-not-allowed text-gray-500" : ""
+                  }`}
+                />
+              </div>
+            ))}
+
+            <button
+              type="submit"
+              className="sm:col-span-2 w-full rounded-lg bg-white py-2.5 text-sm font-bold text-black shadow-sm transition hover:bg-gray-200 active:scale-[0.98]"
+            >
+              Update Profile
+            </button>
+          </form>
+        </div>
       </div>
-
-      {/* Heading */}
-      <h2 className="mb-3 text-xl font-bold text-white">Update Profile</h2>
-
-      {/* Profile Picture */}
-      <div className="mb-8 flex flex-col items-center">
-        <img
-          className="h-28 w-28 rounded-full border-4 border-gray-700 bg-gray-800 object-cover shadow-lg"
-          src={updateUser?.profilePic || userLogo}
-          alt="Profile"
-        />
-
-        <label
-          htmlFor="profile-picture"
-          className="mt-2 cursor-pointer rounded-lg border border-gray-700 bg-gray-800 px-4 py-2 text-sm font-medium text-gray-300 transition hover:bg-gray-700 hover:text-white"
-        >
-          Change Picture
-          <input
-            id="profile-picture"
-            onChange={handleFileChange}
-            type="file"
-            accept="image/*"
-            className="hidden"
-          />
-        </label>
-      </div>
-
-      {/* Profile Form */}
-      <form onSubmit={handleSubmit} className="space-y-5">
-        {/* First Name */}
-        <div>
-          <label
-            htmlFor="firstName"
-            className="mb-1 block text-sm font-medium text-gray-200"
-          >
-            First Name
-          </label>
-
-          <input
-            id="firstName"
-            type="text"
-            name="firstName"
-            value={updateUser.firstName}
-            onChange={handleChange}
-            placeholder="John"
-            className="w-full rounded-xl border border-gray-700 bg-gray-800 px-3 py-2.5 text-sm text-white outline-none placeholder:text-gray-500 transition focus:border-gray-500 focus:ring-1 focus:ring-gray-600"
-          />
-        </div>
-
-        {/* Last Name */}
-        <div>
-          <label
-            htmlFor="lastName"
-            className="mb-1 block text-sm font-medium text-gray-200"
-          >
-            Last Name
-          </label>
-
-          <input
-            id="lastName"
-            type="text"
-            name="lastName"
-            value={updateUser.lastName}
-            onChange={handleChange}
-            placeholder="Doe"
-            className="w-full rounded-xl border border-gray-700 bg-gray-800 px-3 py-2.5 text-sm text-white outline-none placeholder:text-gray-500 transition focus:border-gray-500 focus:ring-1 focus:ring-gray-600"
-          />
-        </div>
-
-        {/* Email */}
-        <div>
-          <label
-            htmlFor="email"
-            className="mb-1 block text-sm font-medium text-gray-200"
-          >
-            Email
-          </label>
-
-          <input
-            id="email"
-            type="email"
-            name="email"
-            value={updateUser.email}
-            onChange={handleChange}
-            disabled
-            className="w-full cursor-not-allowed rounded-xl border border-gray-700 bg-gray-800 px-3 py-2.5 text-sm text-gray-500 outline-none"
-          />
-        </div>
-
-        {/* Phone Number */}
-        <div>
-          <label
-            htmlFor="phoneNo"
-            className="mb-1 block text-sm font-medium text-gray-200"
-          >
-            Phone Number
-          </label>
-
-          <input
-            id="phoneNo"
-            type="text"
-            name="phoneNo"
-            value={updateUser.phoneNo}
-            onChange={handleChange}
-            placeholder="Enter your contact number"
-            className="w-full rounded-xl border border-gray-700 bg-gray-800 px-3 py-2.5 text-sm text-white outline-none placeholder:text-gray-500 transition focus:border-gray-500 focus:ring-1 focus:ring-gray-600"
-          />
-        </div>
-
-        {/* Address */}
-        <div>
-          <label
-            htmlFor="address"
-            className="mb-1 block text-sm font-medium text-gray-200"
-          >
-            Address
-          </label>
-
-          <input
-            id="address"
-            type="text"
-            name="address"
-            value={updateUser.address}
-            onChange={handleChange}
-            placeholder="Enter your address"
-            className="w-full rounded-xl border border-gray-700 bg-gray-800 px-3 py-2.5 text-sm text-white outline-none placeholder:text-gray-500 transition focus:border-gray-500 focus:ring-1 focus:ring-gray-600"
-          />
-        </div>
-
-        {/* City */}
-        <div>
-          <label
-            htmlFor="city"
-            className="mb-1 block text-sm font-medium text-gray-200"
-          >
-            City
-          </label>
-
-          <input
-            id="city"
-            type="text"
-            name="city"
-            value={updateUser.city}
-            onChange={handleChange}
-            placeholder="Enter your city"
-            className="w-full rounded-xl border border-gray-700 bg-gray-800 px-3 py-2.5 text-sm text-white outline-none placeholder:text-gray-500 transition focus:border-gray-500 focus:ring-1 focus:ring-gray-600"
-          />
-        </div>
-
-        {/* Zip Code */}
-        <div>
-          <label
-            htmlFor="zipCode"
-            className="mb-1 block text-sm font-medium text-gray-200"
-          >
-            Zip Code
-          </label>
-
-          <input
-            id="zipCode"
-            type="text"
-            name="zipCode"
-            value={updateUser.zipCode}
-            onChange={handleChange}
-            placeholder="Enter your zip code"
-            className="w-full rounded-xl border border-gray-700 bg-gray-800 px-3 py-2.5 text-sm text-white outline-none placeholder:text-gray-500 transition focus:border-gray-500 focus:ring-1 focus:ring-gray-600"
-          />
-        </div>
-
-        {/* Submit Button */}
-        <button
-          type="submit"
-          className="w-full rounded-xl bg-white py-3 font-bold text-black shadow-sm transition hover:bg-gray-200 active:scale-[0.98]"
-        >
-          Update Profile
-        </button>
-      </form>
     </div>
   );
 };

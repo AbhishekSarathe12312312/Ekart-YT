@@ -4,8 +4,6 @@ import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
 import Signup from "./pages/Signup";
 import Login from "./pages/Login";
-import Verify from "./pages/Verify";
-import VerifyEmail from "./pages/VerifyEmail";
 import Products from "./pages/Products";
 import Profile from "./pages/Profile";
 import Footer from "./components/Footer";
@@ -68,8 +66,7 @@ const App = () => {
             </>
           }
         />
-        <Route path="/verify" element={<Verify />} />
-        <Route path="/verify/:token" element={<VerifyEmail />} />
+
         <Route
           path="/products"
           element={

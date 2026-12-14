@@ -4,6 +4,7 @@ import { toast } from "react-toastify";
 import API from "../../axios.js";
 import { useDispatch, useSelector } from "react-redux";
 import { setProducts } from "../../redux/productSlice";
+import axios from "axios";
 
 const AddProduct = () => {
   const accessToken = localStorage.getItem("accessToken");
@@ -77,7 +78,7 @@ const AddProduct = () => {
   };
 
   return (
-    <div className="mx-auto w-full max-w-xl rounded-2xl border border-gray-800 bg-gray-900 p-4 text-white shadow-xl sm:rounded-[24px] sm:p-8 md:p-10">
+    <div className="mx-auto w-full max-w-xl rounded border border-gray-800 bg-gray-900 p-4 text-white shadow-xl sm:rounded-[24px] sm:p-8 md:p-10">
       {/* Header Section */}
       <div className="mb-4 sm:mb-6">
         <h1 className="text-lg font-bold tracking-tight text-white sm:text-2xl">

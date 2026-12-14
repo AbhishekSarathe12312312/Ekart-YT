@@ -2,11 +2,11 @@ import { Edit, Search, Trash2 } from "lucide-react";
 import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import ImageUpload from "../../components/ImageUpload";
-
 import API from "../../axios.js";
 
 import { toast } from "react-toastify";
 import { setProducts } from "../../redux/productSlice";
+import axios from "axios";
 
 const AdminProduct = () => {
   const { products } = useSelector((store) => store.product);

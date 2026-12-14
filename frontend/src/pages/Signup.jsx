@@ -33,7 +33,6 @@ const Signup = () => {
         },
       });
       if (res.data.success) {
-        navigate("/verify");
         toast.success(res.data.message);
       }
     } catch (error) {
