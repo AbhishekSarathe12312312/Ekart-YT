@@ -1,9 +1,8 @@
-import { Edit, Search, Trash2 } from "lucide-react";
-import React, { useState } from "react";
+
+import React, { useEffect, useState } from "react";
+import { Search } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import ImageUpload from "../../components/ImageUpload";
-import API from "../../axios.js";
-
 import { toast } from "react-toastify";
 import { setProducts } from "../../redux/productSlice";
 import axios from "axios";
@@ -20,9 +19,32 @@ const AdminProduct = () => {
   const accessToken = localStorage.getItem("accessToken");
   const dispatch = useDispatch();
 
-  // -----------------------------
+  // Lock background page scroll
+  useEffect(() => {
+    if (editProduct || deleteProductId) {
+      const scrollY = window.scrollY;
+
+      document.body.style.position = "fixed";
+      document.body.style.top = `-${scrollY}px`;
+      document.body.style.left = "0";
+      document.body.style.right = "0";
+      document.body.style.width = "100%";
+      document.body.style.overflow = "hidden";
+
+      return () => {
+        document.body.style.position = "";
+        document.body.style.top = "";
+        document.body.style.left = "";
+        document.body.style.right = "";
+        document.body.style.width = "";
+        document.body.style.overflow = "";
+
+        window.scrollTo(0, scrollY);
+      };
+    }
+  }, [editProduct, deleteProductId]);
+
   // Handle input changes
-  // -----------------------------
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -32,9 +54,7 @@ const AdminProduct = () => {
     }));
   };
 
-  // -----------------------------
   // Edit Product
-  // -----------------------------
   const handleEdit = (product) => {
     setEditProduct({
       ...product,
@@ -42,9 +62,7 @@ const AdminProduct = () => {
     });
   };
 
-  // -----------------------------
   // Update Product
-  // -----------------------------
   const handleSave = async (e) => {
     e.preventDefault();
 
@@ -55,7 +73,9 @@ const AdminProduct = () => {
 
     try {
       setLoading(true);
+
       const formData = new FormData();
+
       formData.append("productName", editProduct.productName || "");
       formData.append("productDesc", editProduct.productDesc || "");
       formData.append("productPrice", editProduct.productPrice || 0);
@@ -83,18 +103,17 @@ const AdminProduct = () => {
           headers: {
             Authorization: `Bearer ${accessToken}`,
           },
-        },
+        }
       );
 
       if (res.data.success) {
         toast.success(res.data.message || "Product updated successfully");
 
         const updatedProducts = (products || []).map((product) =>
-          product._id === editProduct._id ? res.data.product : product,
+          product._id === editProduct._id ? res.data.product : product
         );
 
         dispatch(setProducts(updatedProducts));
-
         setEditProduct(null);
       }
     } catch (error) {
@@ -106,9 +125,7 @@ const AdminProduct = () => {
     }
   };
 
-  // -----------------------------
   // Delete Product
-  // -----------------------------
   const deleteProductHandler = async (id) => {
     if (!id) {
       toast.error("Product ID not found");
@@ -124,18 +141,17 @@ const AdminProduct = () => {
           headers: {
             Authorization: `Bearer ${accessToken}`,
           },
-        },
+        }
       );
 
       if (res.data.success) {
         toast.success(res.data.message || "Product deleted successfully");
 
         const remainingProducts = (products || []).filter(
-          (product) => product._id !== id,
+          (product) => product._id !== id
         );
 
         dispatch(setProducts(remainingProducts));
-
         setDeleteProductId(null);
       }
     } catch (error) {
@@ -147,35 +163,29 @@ const AdminProduct = () => {
     }
   };
 
-  // -----------------------------
   // Search
-  // -----------------------------
   const filteredProducts = (products || []).filter((product) =>
-    product?.productName?.toLowerCase().includes(searchTerm.toLowerCase()),
+    product?.productName?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  // -----------------------------
   // Sort
-  // -----------------------------
   const sortedProducts = [...filteredProducts].sort((a, b) => {
     const priceA = Number(a.productPrice) || 0;
     const priceB = Number(b.productPrice) || 0;
 
-    if (sortBy === "lowToHigh") {
-      return priceA - priceB;
-    }
+    if (sortBy === "lowToHigh") return priceA - priceB;
 
-    if (sortBy === "highToLow") {
-      return priceB - priceA;
-    }
+    if (sortBy === "highToLow") return priceB - priceA;
 
     return 0;
   });
 
   return (
     <div className="min-h-screen bg-gray-950 px-2 pb-20 text-white sm:p-6 sm:pb-6">
-      {/* ================= SEARCH & SORT ================= */}
+
+      {/* SEARCH & SORT */}
       <div className="mb-4 flex flex-col gap-2.5 sm:mb-6 sm:flex-row sm:items-center sm:gap-3">
+
         {/* Search Bar */}
         <div className="relative flex-1">
           <Search
@@ -212,108 +222,53 @@ const AdminProduct = () => {
         </select>
       </div>
 
-      {/* ================= PRODUCTS GRID ================= */}
+      {/* PRODUCTS GRID */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {sortedProducts.length > 0 ? (
           sortedProducts.map((product) => (
             <div
               key={product._id}
-              className="
-              flex
-              min-w-0
-              flex-col
-              rounded
-              border
-              border-gray-800/80
-              bg-gray-900
-              p-3
-              shadow-md
-              transition
-              hover:border-gray-700
-              sm:p-4
-            "
+              className="flex min-w-0 flex-col rounded border border-gray-800/80 bg-gray-900 p-3 shadow-md transition hover:border-gray-700 sm:p-4"
             >
-              {/* ================= TOP SECTION ================= */}
+              {/* TOP SECTION */}
               <div className="flex min-w-0 items-start gap-3">
-                {/* Product Image */}
+
                 <img
                   src={product.productImg?.[0]?.url || "/placeholder.png"}
                   alt={product.productName}
-                  className="
-                  h-20
-                  w-20
-                  shrink-0
-                  rounded-lg
-                  border
-                  border-gray-800
-                  object-cover
-                  sm:h-24
-                  sm:w-24
-                "
+                  className="h-20 w-20 shrink-0 rounded-lg border border-gray-800 object-cover sm:h-24 sm:w-24"
                 />
 
-                {/* Product Information */}
                 <div className="min-w-0 flex-1">
-                  {/* Brand */}
                   <span className="block text-[10px] font-medium uppercase tracking-wider text-gray-500 sm:text-xs">
                     {product.brand}
                   </span>
 
-                  {/* Product Name - FULL NAME */}
                   <h1 className="mt-1 break-words text-sm font-semibold leading-5 text-white sm:text-base">
                     {product.productName}
                   </h1>
 
-                  {/* Price */}
                   <p className="mt-2 text-sm font-bold text-white sm:text-base">
                     ₹{product.productPrice}
                   </p>
                 </div>
               </div>
 
-              {/* ================= ACTION SECTION ================= */}
+              {/* ACTION SECTION */}
               <div className="mt-4 flex items-center justify-end gap-2 border-t border-gray-800 pt-3">
-                {/* Edit */}
+
                 <button
                   type="button"
                   onClick={() => handleEdit(product)}
-                  className="
-                  rounded 
-                  border
-                  border-gray-800
-                  bg-gray-800/80
-                  px-6
-                  py-1.5
-                  text-[11px]
-                  font-medium
-                  text-gray-300
-                  transition
-                  hover:bg-gray-700
-                  hover:text-white
-                  sm:text-xs
-                "
+                  className="rounded border border-gray-800 bg-gray-800/80 px-6 py-1.5 text-[11px] font-medium text-gray-300 transition hover:bg-gray-700 hover:text-white sm:text-xs"
                 >
                   Edit
                 </button>
 
-                {/* Delete */}
                 <button
                   type="button"
                   onClick={() => setDeleteProductId(product._id)}
-                  className="
-                  rounded
-                  border
-                  border-red-900/40
-                  bg-red-950/40
-                  px-6
-                  py-1.5
-                  text-[11px]
-                  font-medium
-                  text-red-400
-                  transition
-                  hover:bg-red-900/60
-                  sm:text-xs
-                "
+                  className="rounded border border-red-900/40 bg-red-950/40 px-6 py-1.5 text-[11px] font-medium text-red-400 transition hover:bg-red-900/60 sm:text-xs"
                 >
                   Delete
                 </button>
@@ -329,31 +284,16 @@ const AdminProduct = () => {
         )}
       </div>
 
-      {/* ================= EDIT MODAL ================= */}
+      {/* EDIT MODAL */}
       {editProduct && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 p-0 backdrop-blur-sm sm:items-center sm:p-4">
+        <div className="fixed inset-0 z-50 flex items-end justify-center overflow-hidden bg-black/80 p-3 backdrop-blur-sm sm:items-center sm:p-4">
+
           <form
             onSubmit={handleSave}
-            className="
-            flex
-            max-h-[90vh]
-            w-full
-            max-w-md
-            flex-col
-            rounded-t-2xl
-            border
-            border-gray-800
-            bg-gray-900
-            text-white
-            shadow-2xl
-            animate-in
-            slide-in-from-bottom
-            duration-200
-            sm:max-h-[85vh]
-            sm:rounded
-          "
+            onWheel={(e) => e.stopPropagation()}
+            className="flex max-h-[85dvh] w-full max-w-md flex-col overflow-hidden rounded-xl border border-gray-800 bg-gray-900 text-white shadow-2xl sm:max-h-[85dvh]"
           >
-            {/* Header */}
+            {/* HEADER - FIXED */}
             <div className="shrink-0 border-b border-gray-800 p-4">
               <h1 className="text-base font-bold text-white sm:text-lg">
                 Edit Product
@@ -364,8 +304,14 @@ const AdminProduct = () => {
               </p>
             </div>
 
-            {/* Body */}
-            <div className="space-y-3 overflow-y-auto p-4 text-xs sm:text-sm">
+            {/* BODY - SCROLLABLE, SCROLLBAR HIDDEN */}
+            <div
+              className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-4 text-xs sm:text-sm
+              [scrollbar-width:none]
+              [-ms-overflow-style:none]
+              [&::-webkit-scrollbar]:hidden"
+              onWheel={(e) => e.stopPropagation()}
+            >
               {/* Product Name */}
               <div>
                 <label className="block font-medium text-gray-300">
@@ -384,7 +330,7 @@ const AdminProduct = () => {
 
               {/* Price + Brand */}
               <div className="grid grid-cols-2 gap-3">
-                {/* Price */}
+
                 <div>
                   <label className="block font-medium text-gray-300">
                     Price (₹)
@@ -400,7 +346,6 @@ const AdminProduct = () => {
                   />
                 </div>
 
-                {/* Brand */}
                 <div>
                   <label className="block font-medium text-gray-300">
                     Brand
@@ -443,7 +388,7 @@ const AdminProduct = () => {
                   name="productDesc"
                   value={editProduct.productDesc || ""}
                   onChange={handleChange}
-                  rows={2}
+                  rows={3}
                   className="mt-1 w-full resize-none rounded-lg border border-gray-800 bg-gray-800 p-2.5 text-white outline-none focus:border-gray-600"
                 />
               </div>
@@ -455,9 +400,9 @@ const AdminProduct = () => {
               />
             </div>
 
-            {/* Footer */}
+            {/* FOOTER - FIXED */}
             <div className="flex shrink-0 justify-end gap-2 border-t border-gray-800 bg-gray-900 p-3">
-              {/* Cancel */}
+
               <button
                 type="button"
                 onClick={() => setEditProduct(null)}
@@ -466,7 +411,6 @@ const AdminProduct = () => {
                 Cancel
               </button>
 
-              {/* Save */}
               <button
                 type="submit"
                 disabled={loading}
@@ -479,23 +423,21 @@ const AdminProduct = () => {
         </div>
       )}
 
-      {/* ================= DELETE CONFIRMATION MODAL ================= */}
+      {/* DELETE CONFIRMATION MODAL */}
       {deleteProductId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
           <div className="w-full max-w-xs rounded-2xl border border-gray-800 bg-gray-900 p-4 text-white shadow-2xl">
-            {/* Title */}
+
             <h2 className="mb-1 text-base font-bold text-white">
               Delete Product?
             </h2>
 
-            {/* Message */}
             <p className="mb-4 text-xs leading-relaxed text-gray-400">
               Are you sure? This action cannot be undone.
             </p>
 
-            {/* Buttons */}
             <div className="flex gap-2">
-              {/* Cancel */}
+
               <button
                 type="button"
                 onClick={() => setDeleteProductId(null)}
@@ -505,7 +447,6 @@ const AdminProduct = () => {
                 Cancel
               </button>
 
-              {/* Delete */}
               <button
                 type="button"
                 onClick={() => deleteProductHandler(deleteProductId)}

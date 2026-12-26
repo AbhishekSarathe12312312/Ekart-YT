@@ -67,15 +67,15 @@ const SingleProduct = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-950 px-3 py-6 sm:px-4 lg:px-6">
-      <div className="mx-auto max-w-6xl">
+    <div className="bg-gray-950 h-[530px]">
+      <div className="mx-auto max-w-6xl px-4 py-12">
         {/* Product Container */}
-        <div className="overflow-hidden rounded-xl border border-gray-800 bg-gray-900 shadow-xl">
-          <div className="grid gap-6 p-4 md:grid-cols-2 md:p-6 lg:p-7">
+        <div className="overflow-hidden rounded border border-gray-800 bg-gray-900 shadow-xl">
+          <div className="grid grid-cols-1 gap-5 p-5 md:grid-cols-2 md:gap-7 md:p-8">
             {/* LEFT SIDE */}
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-2.5">
               {/* Main Image */}
-              <div className="group relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg border border-gray-800 bg-gray-950 md:h-[380px]">
+              <div className="group relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg border border-gray-800 bg-gray-950 md:h-[304px]">
                 <img
                   src={product.productImg?.[activeImageIdx]?.url}
                   alt={`${product.productName} ${activeImageIdx + 1}`}
@@ -86,13 +86,13 @@ const SingleProduct = () => {
               </div>
 
               {/* Thumbnails */}
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-1.5">
                 {product.productImg?.map((img, idx) => (
                   <button
                     key={img._id || idx}
                     type="button"
                     onClick={() => setActiveImageIdx(idx)}
-                    className={`h-16 w-16 overflow-hidden rounded-md border bg-gray-950 transition-all ${
+                    className={`h-12 w-12 overflow-hidden rounded-md border bg-gray-950 transition-all ${
                       activeImageIdx === idx
                         ? "border-blue-500 ring-2 ring-blue-500/30"
                         : "border-gray-800 hover:border-gray-600"
@@ -112,49 +112,49 @@ const SingleProduct = () => {
             <div className="flex flex-col justify-between py-1">
               <div>
                 {/* Category & Brand */}
-                <div className="mb-3 flex flex-wrap items-center gap-2">
-                  <span className="rounded-full border border-blue-500/20 bg-blue-500/10 px-2.5 py-0.5 text-[11px] font-medium text-blue-400">
+                <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
+                  <span className="rounded-full border border-blue-500/20 bg-blue-500/10 px-2 py-0.5 text-[10px] font-medium text-blue-400">
                     {product.category}
                   </span>
 
-                  <span className="rounded-full border border-gray-700 bg-gray-800 px-2.5 py-0.5 text-[11px] font-medium text-gray-400">
+                  <span className="rounded-full border border-gray-700 bg-gray-800 px-2 py-0.5 text-[10px] font-medium text-gray-400">
                     {product.brand}
                   </span>
                 </div>
 
                 {/* Product Name */}
-                <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl lg:text-3xl">
+                <h1 className="text-lg font-bold tracking-tight text-white sm:text-xl lg:text-2xl">
                   {product.productName}
                 </h1>
 
                 {/* Price */}
-                <div className="mt-3 flex items-center gap-2">
-                  <span className="text-2xl font-extrabold tracking-tight text-white md:text-3xl">
+                <div className="mt-2.5 flex items-center gap-2">
+                  <span className="text-xl font-extrabold tracking-tight text-white md:text-2xl">
                     ₹{product.productPrice}
                   </span>
 
-                  <span className="rounded-md border border-green-500/20 bg-green-500/10 px-2 py-0.5 text-[11px] font-medium text-green-400">
+                  <span className="rounded-md border border-green-500/20 bg-green-500/10 px-2 py-0.5 text-[10px] font-medium text-green-400">
                     In Stock
                   </span>
                 </div>
 
                 {/* Description */}
-                <div className="mt-5 border-t border-gray-800 pt-4">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-300">
+                <div className="mt-4 border-t border-gray-800 pt-3">
+                  <h3 className="text-[11px] font-semibold uppercase tracking-wider text-gray-300">
                     Description
                   </h3>
 
-                  <p className="mt-2 text-sm leading-relaxed text-gray-400">
+                  <p className="mt-1.5 text-xs leading-relaxed text-gray-400">
                     {product.productDesc}
                   </p>
                 </div>
               </div>
 
               {/* Controls */}
-              <div className="mt-6 border-t border-gray-800 pt-4">
+              <div className="mt-5 border-t border-gray-800 pt-3">
                 {/* Quantity */}
-                <div className="flex items-center justify-between sm:justify-start sm:gap-7">
-                  <label className="text-sm font-medium text-gray-300">
+                <div className="flex items-center justify-between sm:justify-start sm:gap-6">
+                  <label className="text-xs font-medium text-gray-300">
                     Quantity
                   </label>
 
@@ -162,7 +162,7 @@ const SingleProduct = () => {
                     <button
                       type="button"
                       onClick={handleDecrease}
-                      className="px-3 py-1.5 font-bold text-gray-400 hover:bg-gray-700 hover:text-white"
+                      className="px-2.5 py-1 font-bold text-gray-400 hover:bg-gray-700 hover:text-white"
                     >
                       −
                     </button>
@@ -171,13 +171,13 @@ const SingleProduct = () => {
                       type="number"
                       value={quantity}
                       readOnly
-                      className="w-10 border-none bg-transparent text-center text-sm font-semibold text-white outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                      className="w-9 border-none bg-transparent text-center text-xs font-semibold text-white outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                     />
 
                     <button
                       type="button"
                       onClick={handleIncrease}
-                      className="px-3 py-1.5 font-bold text-gray-400 hover:bg-gray-700 hover:text-white"
+                      className="px-2.5 py-1 font-bold text-gray-400 hover:bg-gray-700 hover:text-white"
                     >
                       +
                     </button>
@@ -187,7 +187,7 @@ const SingleProduct = () => {
                 {/* Add To Cart Button */}
                 <button
                   onClick={() => addToCart(product._id)}
-                  className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-blue-600/20 transition hover:bg-blue-700 active:scale-[0.98]"
+                  className="mt-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-xs font-semibold text-white shadow-md shadow-blue-600/20 transition hover:bg-blue-700 active:scale-[0.98]"
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -195,7 +195,7 @@ const SingleProduct = () => {
                     viewBox="0 0 24 24"
                     strokeWidth={2}
                     stroke="currentColor"
-                    className="h-4 w-4"
+                    className="h-3.5 w-3.5"
                   >
                     <path
                       strokeLinecap="round"

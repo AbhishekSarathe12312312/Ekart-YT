@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
@@ -5,13 +6,14 @@ import userLogo from "../assets/user.jpg";
 import { toast } from "react-toastify";
 import API from "../axios";
 import { setUser } from "../redux/userSlice";
-import MyOrder from "./MyOrder";
 
 const Profile = () => {
   const { user } = useSelector((store) => store.user);
   const params = useParams();
   const navigate = useNavigate();
   const userId = params.userId;
+  const dispatch = useDispatch();
+
   const [updateUser, setUpdateUser] = useState({
     firstName: user?.firstName || "",
     lastName: user?.lastName || "",
@@ -25,27 +27,60 @@ const Profile = () => {
   });
 
   const [file, setFile] = useState(null);
-  const dispatch = useDispatch();
+  const [isEditing, setIsEditing] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
 
   const handleChange = (e) => {
-    setUpdateUser({ ...updateUser, [e.target.name]: e.target.value });
+    setUpdateUser({
+      ...updateUser,
+      [e.target.name]: e.target.value,
+    });
   };
 
   const handleFileChange = (e) => {
     const selectedFile = e.target.files[0];
+
+    if (!selectedFile) return;
+
     setFile(selectedFile);
+
     setUpdateUser({
       ...updateUser,
       profilePic: URL.createObjectURL(selectedFile),
-    }); // preview only
+    });
   };
 
+  // CANCEL EDIT
+  const handleCancel = () => {
+    setUpdateUser({
+      firstName: user?.firstName || "",
+      lastName: user?.lastName || "",
+      email: user?.email || "",
+      phoneNo: user?.phoneNo || "",
+      address: user?.address || "",
+      city: user?.city || "",
+      zipCode: user?.zipCode || "",
+      profilePic: user?.profilePic || "",
+      role: user?.role || "",
+    });
+
+    setFile(null);
+    setIsEditing(false);
+  };
+
+  // UPDATE PROFILE
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (isUpdating) return;
+
     const accessToken = localStorage.getItem("accessToken");
+
     try {
-      // use formData for text + file
+      setIsUpdating(true);
+
       const formData = new FormData();
+
       formData.append("firstName", updateUser.firstName);
       formData.append("lastName", updateUser.lastName);
       formData.append("email", updateUser.email);
@@ -56,8 +91,9 @@ const Profile = () => {
       formData.append("role", updateUser.role);
 
       if (file) {
-        formData.append("file", file); // image file for backend multer
+        formData.append("file", file);
       }
+
       const res = await API.put(
         `https://ekart-yt.onrender.com/api/v1/user/update/${userId}`,
         formData,
@@ -66,23 +102,46 @@ const Profile = () => {
             Authorization: `Bearer ${accessToken}`,
             "Content-Type": "multipart/form-data",
           },
-        },
+        }
       );
+
       if (res.data.success) {
         toast.success(res.data.message);
+
         dispatch(setUser(res.data.user));
+
+        setUpdateUser({
+          firstName: res.data.user?.firstName || "",
+          lastName: res.data.user?.lastName || "",
+          email: res.data.user?.email || "",
+          phoneNo: res.data.user?.phoneNo || "",
+          address: res.data.user?.address || "",
+          city: res.data.user?.city || "",
+          zipCode: res.data.user?.zipCode || "",
+          profilePic: res.data.user?.profilePic || "",
+          role: res.data.user?.role || "",
+        });
+
+        setFile(null);
+        setIsEditing(false);
       }
     } catch (error) {
       console.log(error);
-      toast.error("Failed to update profile");
+      toast.error(
+        error.response?.data?.message || "Failed to update profile"
+      );
+    } finally {
+      setIsUpdating(false);
     }
   };
 
   return (
-    <div className="relative mx-auto max-w-4xl my-9 rounded border bg-gray-900 p-8 rounded text-white shadow-xl">
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
-        {/* Left Side - Profile */}
-        <div className="md:col-span-1 flex flex-col items-center border-b md:border-b-0 md:border-r border-gray-800 pb-4 md:pb-0">
+    <div className="relative mx-auto my-9 max-w-4xl rounded border bg-gray-900 p-8 text-white shadow-xl">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-4">
+
+        {/* LEFT SIDE - PROFILE */}
+        <div className="flex flex-col items-center border-b border-gray-800 pb-4 md:col-span-1 md:border-b-0 md:border-r md:pb-0">
+
           <h1 className="text-xl font-bold">Your Profile</h1>
 
           <p className="mt-1 text-center text-xs text-gray-400">
@@ -91,23 +150,27 @@ const Profile = () => {
 
           <img
             className="mt-5 h-20 w-20 rounded-full border-4 border-gray-700 bg-gray-800 object-cover shadow-lg"
-            src={updateUser?.profilePic || userLogo}
+            src={updateUser.profilePic || userLogo}
             alt="Profile"
           />
 
-          <label
-            htmlFor="profile-picture"
-            className="mt-2 cursor-pointer rounded-lg border border-gray-700 bg-gray-800 px-3 py-1.5 text-xs font-medium text-gray-300 hover:bg-gray-700 hover:text-white"
-          >
-            Change Picture
-            <input
-              id="profile-picture"
-              onChange={handleFileChange}
-              type="file"
-              accept="image/*"
-              className="hidden"
-            />
-          </label>
+          {/* CHANGE PROFILE PICTURE */}
+          {isEditing && (
+            <label
+              htmlFor="profile-picture"
+              className="mt-2 cursor-pointer rounded-lg border border-gray-700 bg-gray-800 px-3 py-1.5 text-xs font-medium text-gray-300 hover:bg-gray-700 hover:text-white"
+            >
+              Change Picture
+
+              <input
+                id="profile-picture"
+                onChange={handleFileChange}
+                type="file"
+                accept="image/*"
+                className="hidden"
+              />
+            </label>
+          )}
 
           <button
             type="button"
@@ -118,13 +181,29 @@ const Profile = () => {
           </button>
         </div>
 
-        {/* Right Side - Form */}
+        {/* RIGHT SIDE - FORM */}
         <div className="md:col-span-3">
-          <h2 className="mb-3 text-lg font-bold">Update Profile</h2>
+
+          {/* HEADING + EDIT BUTTON */}
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-lg font-bold">
+              Profile Details
+            </h2>
+
+            {!isEditing && (
+              <button
+                type="button"
+                onClick={() => setIsEditing(true)}
+                className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-500 active:scale-95"
+              >
+                Edit Profile
+              </button>
+            )}
+          </div>
 
           <form
             onSubmit={handleSubmit}
-            className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3"
+            className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2"
           >
             {[
               {
@@ -139,7 +218,12 @@ const Profile = () => {
                 placeholder: "Doe",
                 type: "text",
               },
-              { id: "email", label: "Email", type: "email", disabled: true },
+              {
+                id: "email",
+                label: "Email",
+                type: "email",
+                disabled: true,
+              },
               {
                 id: "phoneNo",
                 label: "Phone Number",
@@ -180,20 +264,35 @@ const Profile = () => {
                   value={updateUser[field.id]}
                   onChange={handleChange}
                   placeholder={field.placeholder}
-                  disabled={field.disabled}
-                  className={`w-full rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-xs text-white outline-none placeholder:text-gray-500 transition focus:border-gray-500 focus:ring-1 focus:ring-gray-600 ${
-                    field.disabled ? "cursor-not-allowed text-gray-500" : ""
+                  disabled={field.disabled || !isEditing}
+                  className={`w-full rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-xs text-white outline-none placeholder:text-gray-500 transition focus:border-gray-500 focus:ring-1 focus:ring-gray-600 disabled:cursor-not-allowed disabled:opacity-70 ${
+                    field.disabled ? "text-gray-500" : ""
                   }`}
                 />
               </div>
             ))}
 
-            <button
-              type="submit"
-              className="sm:col-span-2 w-full rounded-lg bg-white py-2.5 text-sm font-bold text-black shadow-sm transition hover:bg-gray-200 active:scale-[0.98]"
-            >
-              Update Profile
-            </button>
+            {/* UPDATE + CANCEL BUTTONS */}
+            {isEditing && (
+              <div className="flex gap-3 sm:col-span-2">
+                <button
+                  type="submit"
+                  disabled={isUpdating}
+                  className="flex-1 rounded-lg bg-blue-600 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-500 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {isUpdating ? "Updating..." : "Update Profile"}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleCancel}
+                  disabled={isUpdating}
+                  className="flex-1 rounded-lg border border-gray-700 bg-gray-800 py-2.5 text-sm font-bold text-gray-300 transition hover:bg-gray-700 active:scale-[0.98] disabled:opacity-60"
+                >
+                  Cancel
+                </button>
+              </div>
+            )}
           </form>
         </div>
       </div>

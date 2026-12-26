@@ -1,18 +1,20 @@
+
 import React from "react";
 import Sidebar from "../components/Sidebar";
 import { Outlet } from "react-router-dom";
 
 const Dashboard = () => {
   return (
-    /* min-h-screen me overflow-x-hidden add karein taaki screen right side me Na bhage */
-    <div className="min-h-screen w-full bg-gray-950 md:flex">
-      {/* Sidebar Mobile Top Bar + Overlay Slider */}
+    <div className="min-h-screen w-full overflow-x-hidden bg-gray-950 md:flex">
+
+      {/* Sidebar Mobile Top Bar + Desktop Sidebar */}
       <Sidebar />
 
       {/* Main Content Area */}
-      <main className="min-h-screen flex-1 p-3 sm:p-6 text-gray-100 overflow-x-hidden">
+      <main className="min-h-screen min-w-0 flex-1 overflow-x-hidden p-3 text-gray-100 sm:p-6">
         <Outlet />
       </main>
+
     </div>
   );
 };

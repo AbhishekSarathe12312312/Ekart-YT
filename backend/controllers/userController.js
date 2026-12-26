@@ -132,34 +132,6 @@ export const logout = async (req, res) => {
   }
 };
 
-export const Password = async (req, res) => {
-  try {
-    const { email } = req.body;
-    const user = await User.findOne({ email });
-    if (!user) {
-      return res.status(400).json({
-        success: false,
-        message: "User not found",
-      });
-    }
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    const otpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 mins
-    user.otp = otp;
-    user.otpExpiry = otpExpiry;
-    await user.save();
-    await sendOTPMail(otp, email);
-    return res.status(200).json({
-      success: true,
-      message: "OTP sent to email successfully",
-    });
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-};
-
 export const forgotPassword = async (req, res) => {
   try {
     const { email } = req.body;
@@ -171,7 +143,7 @@ export const forgotPassword = async (req, res) => {
       });
     }
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    const otpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 mins
+    const otpExpiry = new Date(Date.now() + 1 * 60 * 1000); // 10 mins
     user.otp = otp;
     user.otpExpiry = otpExpiry;
     await user.save();
